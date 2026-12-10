@@ -1,0 +1,629 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saqlain Store Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1220;color:#edf0fa;font-family:Arial,sans-serif}
+:root{--purple:#8766ff;--panel:#171e30;--muted:#9ba6bf;--green:#39ce9a;--red:#ff657b}
+header{padding:22px 15px;background:linear-gradient(120deg,#202c54,#442c79);border-bottom:1px solid #554b9c}
+header h2{margin:0;font-size:20px}
+header p{color:#c4c9e5;font-size:12px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:12px;background:#111829;position:sticky;top:0;z-index:5}
+button{cursor:pointer}
+nav button{background:#202a40;color:#d0d7ec;white-space:nowrap;padding:12px;border:1px solid #34415e;border-radius:9px}
+nav button.active{background:var(--purple);color:white}
+main{max-width:1050px;margin:auto;padding:14px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid #293650;border-radius:14px;padding:17px;margin-bottom:15px}
+h3{margin:0 0 15px;font-size:17px}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0 7px}
+input{width:100%;padding:13px;background:#10182a;color:white;border:1px solid #34415e;border-radius:9px;font-size:15px;min-width:0}
+input:focus{outline:1px solid var(--purple)}
+.btn{border:0;border-radius:9px;padding:12px 15px;font-weight:bold}
+.primary{background:linear-gradient(120deg,#7659f6,#526cff);color:white}
+.success{background:#167b62;color:white}
+.danger{background:#a92e4b;color:white}
+.gray{background:#303d57;color:white}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:16px;background:linear-gradient(140deg,#222e4c,#292044);border:1px solid #38436a;border-radius:12px;min-width:0}
+.stat small{color:#b5bdd4}
+.stat h2{font-size:19px;overflow-wrap:anywhere;margin:10px 0 0}
+.greenText{color:#55e1b0}.redText{color:#ff8092}.purpleText{color:#ad9aff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.customer{background:#202a40;padding:15px;border:1px solid #394866;border-radius:12px;margin:12px 0}
+.muted{font-size:12px;color:var(--muted)}
+.amount{font-size:19px;font-weight:bold;color:#ad9aff}
+.itemrow{display:grid;grid-template-columns:minmax(0,1fr) 125px 40px;gap:7px;margin:9px 0}
+.itemrow button{padding:8px}
+.itemrow input{padding:11px}
+.totalbox{background:#222c45;padding:15px;border-radius:10px;margin-top:14px}
+.big{font-size:24px;color:#b6a3ff;font-weight:bold}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:540px;font-size:13px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #303b53;vertical-align:top}
+th{color:#b6a5ff}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;font-size:11px}
+.credit{color:#ffb2c0;background:#51263c}
+.payment{color:#78e5bd;background:#164c43}
+.empty{text-align:center;padding:25px;color:#8290ab}
+hr{border:0;border-top:1px solid #34415b;margin:18px 0}
+footer{text-align:center;color:#71809b;padding:25px;font-size:12px}
+@media(max-width:600px){
+.stats{grid-template-columns:1fr 1fr}
+.grid{grid-template-columns:1fr}
+.itemrow{grid-template-columns:minmax(0,1fr) 95px 35px;gap:5px}
+.itemrow input{font-size:13px;padding:10px 7px}
+main{padding:9px}
+header h2{font-size:16px}
+.stat h2{font-size:16px}
+.card{padding:13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>SAQLAIN KARYIANA AND SUPER STORE MOMAN</h2>
+<p>CUSTOMER & UDHAAR MANAGEMENT SYSTEM</p>
+<div class="muted" id="clock"></div>
+</header>
+
+<nav>
+<button class="active" onclick="show('home',this)">Dashboard</button>
+<button onclick="show('customers',this)">Customers</button>
+<button onclick="show('add',this)">+ New Customer</button>
+<button onclick="show('records',this)">Record Book</button>
+<button onclick="show('backup',this)">Backup</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+<div class="stats">
+<div class="stat"><small>Total Customers</small><h2 class="purpleText" id="sCustomers">0</h2></div>
+<div class="stat"><small>Total Udhaar</small><h2 id="sCredit">Rs. 0</h2></div>
+<div class="stat"><small>Total Received</small><h2 class="greenText" id="sPaid">Rs. 0</h2></div>
+<div class="stat"><small>Remaining Balance</small><h2 class="redText" id="sDue">Rs. 0</h2></div>
+<div class="stat"><small>Total Transactions</small><h2 id="sTransactions">0</h2></div>
+<div class="stat"><small>Storage</small><h2 class="greenText">Active</h2></div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3>Store Dashboard</h3>
+<p class="muted">Manage all customer accounts and item-wise udhaar records.</p>
+<button class="btn primary" onclick="show('add',null)">+ Add Customer</button>
+<button class="btn gray" onclick="show('records',null)">Open Record Book</button>
+</div>
+<div class="card">
+<h3>Recent Activity</h3>
+<div id="latest"></div>
+</div>
+</section>
+
+<section id="customers" class="page">
+<div class="card">
+<div class="flex"><h3>Customer Directory</h3><span class="muted" id="customerCount"></span></div>
+<input id="customerSearch" placeholder="Search name or phone..." oninput="renderCustomers()">
+<div id="customerList"></div>
+</div>
+</section>
+
+<section id="add" class="page">
+<div class="card">
+<h3>Register New Customer</h3>
+<label>Customer Name *</label>
+<input id="name" placeholder="Enter customer name">
+<label>Mobile Number</label>
+<input id="phone" type="tel" placeholder="03XXXXXXXXX">
+<label>Address</label>
+<input id="address" placeholder="Customer address">
+<button class="btn primary" style="width:100%;margin-top:18px" onclick="addCustomer()">SAVE CUSTOMER</button>
+</div>
+</section>
+
+<section id="detail" class="page">
+<div class="card">
+<button class="btn gray" onclick="show('customers',null)">← Back</button>
+<div id="detailContent" style="margin-top:18px"></div>
+</div>
+</section>
+
+<section id="records" class="page">
+<div class="card">
+<div class="flex"><h3>Complete Record Book</h3><span class="muted">All saved entries</span></div>
+<input id="recordSearch" placeholder="Search customer, item or phone..." oninput="renderRecords()">
+<div class="stats" style="margin:15px 0">
+<div class="stat"><small>Udhaar Entries</small><h2 id="rCredit">0</h2></div>
+<div class="stat"><small>Payments</small><h2 id="rPayment">0</h2></div>
+<div class="stat"><small>All Records</small><h2 id="rAll">0</h2></div>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Date</th><th>Customer</th><th>Items / Details</th><th>Type</th><th>Amount</th><th>Action</th></tr></thead>
+<tbody id="recordRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="backup" class="page">
+<div class="card">
+<h3>Backup & Restore</h3>
+<p class="muted">Download all customer details, items, payments and records.</p>
+<button class="btn primary" onclick="backup()">DOWNLOAD COMPLETE BACKUP</button>
+<hr>
+<label>Select Backup File</label>
+<input type="file" id="file" accept=".json">
+<button class="btn gray" style="margin-top:12px" onclick="restore()">RESTORE BACKUP</button>
+</div>
+<div class="card">
+<h3>Important</h3>
+<p class="muted">Records are saved immediately in this browser on this device. Closing the tab, browser, or switching off the device will not delete them. Do not clear browser/site data or uninstall/reset the browser. Download backups regularly. To access the same records on another device, an online database is required.</p>
+</div>
+</section>
+
+</main>
+<footer>SAQLAIN KARYIANA AND SUPER STORE MOMAN</footer>
+
+<script>
+const KEY='saqlain_store_item_accounts_v3';
+const DB_NAME='saqlain_store_permanent_db';
+const DB_STORE='customer_records';
+let customers=[];
+let selected=null;
+let itemCounter=0;
+let dbPromise=null;
+
+// IndexedDB is the main persistent store; localStorage is kept as a backup.
+function openStoreDB(){
+ if(!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB unavailable'));
+ if(!dbPromise){
+  dbPromise=new Promise((resolve,reject)=>{
+   const req=indexedDB.open(DB_NAME,1);
+   req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE);};
+   req.onsuccess=()=>resolve(req.result);
+   req.onerror=()=>reject(req.error||new Error('Database open failed'));
+  });
+ }
+ return dbPromise;
+}
+async function readDB(){
+ const db=await openStoreDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(DB_STORE,'readonly');
+  const req=tx.objectStore(DB_STORE).get('all_customers');
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error||new Error('Database read failed'));
+ });
+}
+async function writeDB(data){
+ const db=await openStoreDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(DB_STORE,'readwrite');
+  tx.objectStore(DB_STORE).put(data,'all_customers');
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error||new Error('Database write failed'));
+  tx.onabort=()=>reject(tx.error||new Error('Database write aborted'));
+ });
+}
+function normalizeCustomers(data){
+ customers=Array.isArray(data)?data:[];
+ customers.forEach(c=>{
+  if(!Array.isArray(c.transactions))c.transactions=[];
+  c.transactions.forEach(t=>{if(!Array.isArray(t.items))t.items=[];});
+ });
+}
+async function load(){
+ let data=null;
+ try{data=await readDB();}catch(e){console.warn('IndexedDB read:',e);}
+ if(!Array.isArray(data)){
+  try{data=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){data=[];}
+ }
+ normalizeCustomers(data);
+ // Migrate older browser records into IndexedDB and request durable storage.
+ try{localStorage.setItem(KEY,JSON.stringify(customers));}catch(e){}
+ try{await writeDB(customers);}catch(e){console.warn('IndexedDB migration:',e);}
+ try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();}catch(e){}
+}
+function save(){
+ const snapshot=JSON.parse(JSON.stringify(customers));
+ let localOK=false;
+ try{localStorage.setItem(KEY,JSON.stringify(snapshot));localOK=true;}catch(e){}
+ // Keep the synchronous app flow, while committing a second durable copy.
+ writeDB(snapshot).catch(e=>{
+  console.error('Permanent database save failed:',e);
+  alert('Database save nahi ho saka. Please Backup download kar lein aur browser storage allow karein.');
+ });
+ if(!localOK && !('indexedDB' in window)){
+  alert('Storage available nahi. Private mode band karein aur app ko normal browser mein kholein.');
+  return false;
+ }
+ return true;
+}
+function money(n){
+ return 'Rs. '+Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+}
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function now(){
+ return new Date().toLocaleString('en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'});
+}
+function updateClock(){
+ document.getElementById('clock').textContent=now();
+}
+setInterval(updateClock,1000);updateClock();
+
+function show(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ if(id==='home')dashboard();
+ if(id==='customers')renderCustomers();
+ if(id==='detail')renderDetail();
+ if(id==='records')renderRecords();
+}
+
+function credit(c){
+ return c.transactions.filter(t=>t.type==='credit').reduce((s,t)=>s+Number(t.amount||0),0);
+}
+function paid(c){
+ return c.transactions.filter(t=>t.type==='payment').reduce((s,t)=>s+Number(t.amount||0),0);
+}
+function due(c){return credit(c)-paid(c)}
+
+function addCustomer(){
+ let name=document.getElementById('name').value.trim();
+ let phone=document.getElementById('phone').value.trim();
+ let address=document.getElementById('address').value.trim();
+ if(!name){alert('Please enter customer name.');return}
+ let c={
+ id:'CUS-'+Date.now(),
+ name,phone,address,created:now(),transactions:[]
+ };
+ customers.unshift(c);
+ if(!save()){customers.shift();return}
+ ['name','phone','address'].forEach(id=>document.getElementById(id).value='');
+ alert('Customer saved successfully!');
+ show('customers',document.querySelectorAll('nav button')[1]);
+}
+
+function renderCustomers(){
+ let q=document.getElementById('customerSearch').value.toLowerCase();
+ let arr=customers.filter(c=>(c.name+' '+c.phone+' '+c.id).toLowerCase().includes(q));
+ document.getElementById('customerCount').textContent=customers.length+' Customers';
+ document.getElementById('customerList').innerHTML=arr.map(c=>`
+ <div class="customer">
+ <div class="flex">
+ <div><h3>${esc(c.name)}</h3><span class="muted">${esc(c.phone||'No phone')} · ${esc(c.id)}</span></div>
+ <div style="text-align:right"><div class="amount">${money(due(c))}</div><span class="muted">Remaining</span></div>
+ </div>
+ <button class="btn primary" style="margin-top:13px" onclick="openCustomer('${c.id}')">OPEN CUSTOMER ACCOUNT</button>
+ </div>`).join('')||'<div class="empty">No customers found.</div>';
+}
+function openCustomer(id){
+ selected=id;
+ show('detail',null);
+}
+
+function addItemRow(){
+ itemCounter++;
+ let id=itemCounter;
+ let div=document.createElement('div');
+ div.className='itemrow';
+ div.id='product'+id;
+ div.innerHTML=`
+ <input class="productName" placeholder="Item name">
+ <input class="productPrice" type="number" min="0" step="0.01" placeholder="Price" oninput="calculateItems()">
+ <button class="btn danger" onclick="removeItem(${id})">×</button>`;
+ document.getElementById('itemRows').appendChild(div);
+}
+function removeItem(id){
+ let row=document.getElementById('product'+id);
+ if(row)row.remove();
+ calculateItems();
+}
+function getItems(){
+ return [...document.querySelectorAll('#itemRows .itemrow')].map(row=>({
+ name:row.querySelector('.productName').value.trim(),
+ price:Number(row.querySelector('.productPrice').value)||0
+ }));
+}
+function calculateItems(){
+ let items=getItems();
+ let total=items.reduce((s,x)=>s+x.price,0);
+ document.getElementById('itemTotal').textContent=money(total);
+ return total;
+}
+function renderDetail(){
+ let c=customers.find(x=>x.id===selected);
+ if(!c)return;
+ document.getElementById('detailContent').innerHTML=`
+ <h2 style="color:#b6a3ff">${esc(c.name)}</h2>
+ <p class="muted">Customer ID: ${esc(c.id)}</p>
+ <p>Phone: ${esc(c.phone||'-')}</p>
+ <p>Address: ${esc(c.address||'-')}</p>
+ <div class="stats" style="margin:15px 0">
+ <div class="stat"><small>Total Udhaar</small><h2>${money(credit(c))}</h2></div>
+ <div class="stat"><small>Total Paid</small><h2 class="greenText">${money(paid(c))}</h2></div>
+ <div class="stat"><small>Balance</small><h2 class="redText">${money(due(c))}</h2></div>
+ </div>
+ <hr>
+ <h3>New Udhaar Entry</h3>
+ <p class="muted">Har item ka naam aur price alag alag enter karo.</p>
+ <div id="itemRows"></div>
+ <button class="btn gray" onclick="addItemRow()">+ ADD ANOTHER ITEM</button>
+ <div class="totalbox">
+ <div class="flex"><b>ALL ITEMS TOTAL</b><span class="big" id="itemTotal">Rs. 0</span></div>
+ </div>
+ <label>Extra Details (Optional)</label>
+ <input id="creditDetails" placeholder="Other details">
+ <button class="btn primary" style="width:100%;margin-top:14px" onclick="saveCredit()">SAVE ALL ITEMS AS UDHAAR</button>
+ <hr>
+ <h3>Receive Payment</h3>
+ <label>Payment Details</label>
+ <input id="paymentNote" placeholder="Cash payment">
+ <label>Amount Received (Rs.)</label>
+ <input id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="Enter payment amount">
+ <button class="btn success" style="width:100%;margin-top:13px" onclick="savePayment()">SAVE PAYMENT</button>
+ <hr>
+ <div class="flex"><h3>Customer History</h3><button class="btn gray" onclick="printAccount()">PRINT ACCOUNT</button></div>
+ <div class="tablewrap">
+ <table>
+ <thead><tr><th>Date</th><th>Items / Details</th><th>Type</th><th>Amount</th><th>Action</th></tr></thead>
+ <tbody>${[...c.transactions].reverse().map(t=>`
+ <tr>
+ <td>${esc(t.date)}${t.updatedAt?'<br><span class="muted">Edited: '+esc(t.updatedAt)+'</span>':''}</td>
+ <td>${t.items&&t.items.length?t.items.map(x=>esc(x.name)+' — '+money(x.price)).join('<br>'):esc(t.note)}</td>
+ <td><span class="pill ${t.type}">${t.type==='credit'?'Udhaar':'Payment'}</span></td>
+ <td>${money(t.amount)}</td>
+ <td><button class="btn primary" onclick="editTransaction('${t.id}')">Edit</button> <button class="btn danger" onclick="deleteTransaction('${t.id}')">Delete</button></td>
+ </tr>`).join('')||'<tr><td colspan="5" class="empty">No records yet.</td></tr>'}</tbody>
+ </table>
+ </div>
+ <hr>
+ <button class="btn danger" onclick="deleteCustomer('${c.id}')">DELETE COMPLETE CUSTOMER ACCOUNT</button>
+ `;
+ addItemRow();
+}
+
+function saveCredit(){
+ let c=customers.find(x=>x.id===selected);
+ if(!c)return;
+ let items=getItems();
+ if(!items.some(x=>x.name||x.price>0)){
+ alert('Please enter at least one item.');return;
+ }
+ if(items.some(x=>!x.name||!Number.isFinite(x.price)||x.price<=0)){
+ alert('Har item ka naam aur valid price enter karo.');return;
+ }
+ let total=items.reduce((s,x)=>s+x.price,0);
+ let details=document.getElementById('creditDetails').value.trim();
+ let t={
+ id:'TX-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),
+ type:'credit',
+ items:items,
+ amount:total,
+ note:details,
+ date:now(), createdAt:new Date().toISOString(), updatedAt:null
+ };
+ c.transactions.push(t);
+ if(!save()){c.transactions.pop();return}
+ alert('All items saved! Total: '+money(total));
+ dashboard();
+ renderDetail();
+}
+
+function savePayment(){
+ let c=customers.find(x=>x.id===selected);
+ if(!c)return;
+ let amount=Number(document.getElementById('paymentAmount').value);
+ let note=document.getElementById('paymentNote').value.trim();
+ if(!Number.isFinite(amount)||amount<=0){
+ alert('Enter a valid payment amount.');return;
+ }
+ if(amount>due(c)&&!confirm('Payment is greater than remaining balance. Save anyway?'))return;
+ let t={
+ id:'TX-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),
+ type:'payment',items:[],amount,
+ note:note||'Cash Payment',date:now(), createdAt:new Date().toISOString(), updatedAt:null
+ };
+ c.transactions.push(t);
+ if(!save()){c.transactions.pop();return}
+ alert('Payment saved successfully!');
+ dashboard();renderDetail();
+}
+
+function editTransactionFromBook(customerId, transactionId){
+ selected=customerId;
+ editTransaction(transactionId);
+}
+
+// Edit an already-saved udhaar or payment record.
+function editTransaction(id){
+ let c=customers.find(x=>x.id===selected);
+ if(!c){
+  // If opened from the complete record book, find the owning customer.
+  c=customers.find(x=>x.transactions.some(t=>t.id===id));
+  if(c)selected=c.id;
+ }
+ if(!c)return;
+ let t=c.transactions.find(x=>x.id===id);
+ if(!t)return;
+
+ if(t.type==='credit'){
+  let countText=prompt('Is udhaar entry mein kitne items rakhne hain?',String(t.items.length||1));
+  if(countText===null)return;
+  let count=Number(countText);
+  if(!Number.isInteger(count)||count<1||count>100){alert('Items ki tadaad 1 se 100 ke darmiyan honi chahiye.');return;}
+  let updatedItems=[];
+  for(let i=0;i<count;i++){
+   let old=t.items[i]||{name:'',price:0};
+   let itemName=prompt('Item '+(i+1)+' ka naam:',old.name);
+   if(itemName===null)return;
+   itemName=itemName.trim();
+   if(!itemName){alert('Item ka naam khali nahi ho sakta.');return;}
+   let priceText=prompt('Item '+(i+1)+' ki price:',String(old.price));
+   if(priceText===null)return;
+   let price=Number(priceText);
+   if(!Number.isFinite(price)||price<=0){alert('Price sahi enter karein.');return;}
+   updatedItems.push({name:itemName,price:price});
+  }
+  let note=prompt('Extra details:',t.note||'');
+  if(note===null)return;
+  let oldItems=t.items, oldAmount=t.amount, oldNote=t.note, oldUpdated=t.updatedAt;
+  t.items=updatedItems;
+  t.amount=updatedItems.reduce((sum,item)=>sum+item.price,0);
+  t.note=note.trim();
+  t.updatedAt=now();
+  if(!save()){
+   t.items=oldItems;t.amount=oldAmount;t.note=oldNote;t.updatedAt=oldUpdated;return;
+  }
+ }else{
+  let amountText=prompt('Payment amount (Rs.):',String(t.amount));
+  if(amountText===null)return;
+  let amount=Number(amountText);
+  if(!Number.isFinite(amount)||amount<=0){alert('Payment amount sahi enter karein.');return;}
+  let note=prompt('Payment details:',t.note||'Cash Payment');
+  if(note===null)return;
+  let oldAmount=t.amount,oldNote=t.note,oldUpdated=t.updatedAt;
+  t.amount=amount;
+  t.note=note.trim()||'Cash Payment';
+  t.updatedAt=now();
+  if(!save()){
+   t.amount=oldAmount;t.note=oldNote;t.updatedAt=oldUpdated;return;
+  }
+ }
+ dashboard();
+ renderRecords();
+ if(document.getElementById('detail').classList.contains('active'))renderDetail();
+ alert('Record successfully update ho gaya. Total aur balance dobara calculate ho gaye hain.');
+}
+
+function deleteTransaction(id){
+ let c=customers.find(x=>x.id===selected);
+ if(!c||!confirm('Delete this record permanently?'))return;
+ let old=c.transactions;
+ c.transactions=c.transactions.filter(t=>t.id!==id);
+ if(!save()){c.transactions=old;return}
+ dashboard();renderDetail();
+}
+function deleteCustomer(id){
+ if(!confirm('Delete this customer and ALL their records?'))return;
+ let old=customers;
+ customers=customers.filter(c=>c.id!==id);
+ if(!save()){customers=old;return}
+ selected=null;
+ dashboard();
+ show('customers',document.querySelectorAll('nav button')[1]);
+}
+
+function allRecords(){
+ let a=[];
+ customers.forEach(c=>c.transactions.forEach(t=>a.push({
+ ...t,customer:c.name,phone:c.phone,customerId:c.id
+ })));
+ return a.sort((a,b)=>b.id.localeCompare(a.id));
+}
+function renderRecords(){
+ let q=document.getElementById('recordSearch').value.toLowerCase();
+ let all=allRecords();
+ let arr=all.filter(t=>{
+ let itemText=(t.items||[]).map(x=>x.name).join(' ');
+ return (t.customer+' '+t.phone+' '+t.note+' '+itemText+' '+t.type).toLowerCase().includes(q);
+ });
+ document.getElementById('rCredit').textContent=all.filter(t=>t.type==='credit').length;
+ document.getElementById('rPayment').textContent=all.filter(t=>t.type==='payment').length;
+ document.getElementById('rAll').textContent=all.length;
+ document.getElementById('recordRows').innerHTML=arr.map(t=>`
+ <tr>
+ <td>${esc(t.date)}${t.updatedAt?'<br><span class="muted">Edited: '+esc(t.updatedAt)+'</span>':''}</td>
+ <td>${esc(t.customer)}<br><span class="muted">${esc(t.phone||'')}</span></td>
+ <td>${t.items&&t.items.length?t.items.map(x=>esc(x.name)+' — '+money(x.price)).join('<br>'):esc(t.note)}</td>
+ <td><span class="pill ${t.type}">${t.type==='credit'?'Udhaar':'Payment'}</span></td>
+ <td>${money(t.amount)}</td>
+ <td><button class="btn gray" onclick="openCustomer('${t.customerId}')">View</button> <button class="btn primary" onclick="editTransactionFromBook('${t.customerId}','${t.id}')">Edit</button></td>
+ </tr>`).join('')||'<tr><td colspan="6" class="empty">No records found.</td></tr>';
+}
+
+function dashboard(){
+ let all=allRecords();
+ let cr=customers.reduce((s,c)=>s+credit(c),0);
+ let p=customers.reduce((s,c)=>s+paid(c),0);
+ document.getElementById('sCustomers').textContent=customers.length;
+ document.getElementById('sCredit').textContent=money(cr);
+ document.getElementById('sPaid').textContent=money(p);
+ document.getElementById('sDue').textContent=money(cr-p);
+ document.getElementById('sTransactions').textContent=all.length;
+ document.getElementById('latest').innerHTML=all.slice(0,8).map(t=>`
+ <div class="flex" style="padding:12px 0;border-bottom:1px solid #303b53">
+ <div><b>${esc(t.customer)}</b><div class="muted">${esc(t.items&&t.items.length?t.items.map(x=>x.name).join(', '):t.note)}</div><div class="muted">${esc(t.date)}</div></div>
+ <b style="color:${t.type==='credit'?'#ff9bae':'#55e1b0'}">${t.type==='credit'?'+':'-'}${money(t.amount)}</b>
+ </div>`).join('')||'<div class="empty">No activity yet.</div>';
+}
+
+function backup(){
+ let data={app:'SAQLAIN STORE',version:3,customers};
+ let a=document.createElement('a');
+ let u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.href=u;a.download='Saqlain-Store-Complete-Backup.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+function restore(){
+ let f=document.getElementById('file').files[0];
+ if(!f){alert('Select a backup file.');return}
+ let reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ let d=JSON.parse(reader.result);
+ if(!Array.isArray(d.customers)||!d.customers.every(c=>c.id&&c.name&&Array.isArray(c.transactions)))throw Error();
+ if(!confirm('Replace all current records with this backup?'))return;
+ let old=customers;
+ customers=d.customers;
+ if(!save()){customers=old;return}
+ dashboard();renderCustomers();renderRecords();
+ alert('Backup restored successfully!');
+ }catch(e){alert('Invalid backup file.')}
+ };
+ reader.readAsText(f);
+}
+
+function printAccount(){
+ let c=customers.find(x=>x.id===selected);
+ if(!c)return;
+ let w=window.open('','_blank');
+ if(!w){alert('Allow popups to print.');return}
+ let rows=c.transactions.map(t=>`
+ <tr><td>${esc(t.date)}${t.updatedAt?'<br><span class="muted">Edited: '+esc(t.updatedAt)+'</span>':''}</td>
+ <td>${t.items&&t.items.length?t.items.map(x=>esc(x.name)+' - '+money(x.price)).join('<br>'):esc(t.note)}</td>
+ <td>${t.type}</td><td>${money(t.amount)}</td></tr>`).join('');
+ w.document.write(`<html><head><title>Customer Account</title></head>
+ <body style="font-family:Arial;padding:25px;color:#111">
+ <h2>SAQLAIN KARYIANA AND SUPER STORE MOMAN</h2>
+ <h3>Customer: ${esc(c.name)}</h3>
+ <p>Phone: ${esc(c.phone||'-')}</p>
+ <p>Total Udhaar: ${money(credit(c))}</p>
+ <p>Total Received: ${money(paid(c))}</p>
+ <h2>Remaining Balance: ${money(due(c))}</h2>
+ <table border="1" cellspacing="0" cellpadding="8" width="100%">
+ <tr><th>Date</th><th>Items / Details</th><th>Type</th><th>Amount</th></tr>${rows}
+ </table></body></html>`);
+ w.document.close();w.print();
+}
+
+window.addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(customers));}catch(e){};writeDB(customers).catch(()=>{});});
+window.addEventListener('beforeunload',()=>{try{localStorage.setItem(KEY,JSON.stringify(customers));}catch(e){};});
+
+(async function startApp(){
+ await load();
+ dashboard();
+ renderCustomers();
+})();
+</script>
+</body>
+</html>
